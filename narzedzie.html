@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kreator listy klipów – Złota Piłka</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    body { padding: 40px 0 80px; }
+    .wrap { max-width: 1320px; }
+    h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 5vw, 3.6rem); color: var(--gold-pale); line-height: 1.05; }
+    .lead { color: #cfc4ab; font-weight: 300; max-width: 70ch; margin-top: 12px; }
+    h2 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; color: var(--gold-pale); margin: 46px 0 12px; }
+    ol.steps { margin: 18px 0 0 20px; color: #cfc4ab; max-width: 80ch; }
+    ol.steps li { margin: 6px 0; }
+    .drop { margin-top: 20px; padding: 34px; text-align: center; border: 1px dashed var(--gold); color: var(--gold-pale); cursor: pointer; transition: background 0.2s; }
+    .drop.over { background: rgba(201, 162, 74, 0.1); }
+    .drop small { display: block; color: var(--smoke); margin-top: 6px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    textarea, input[type=text] { font: inherit; color: var(--text); background: #0b0a08; border: 1px solid var(--line); padding: 8px 10px; }
+    textarea { width: 100%; min-height: 110px; }
+    textarea:focus, input[type=text]:focus { outline: 1px solid var(--gold); }
+    .table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); }
+    table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid rgba(201, 162, 74, 0.12); text-align: left; vertical-align: middle; }
+    th { position: sticky; top: 0; background: #0b0a08; color: var(--gold-pale); font-weight: 500; white-space: nowrap; z-index: 1; }
+    th.cc { text-align: left; vertical-align: bottom; padding: 8px 4px; width: 34px; }
+    th.cc .vh { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; max-height: 150px; overflow: hidden; text-overflow: ellipsis; }
+    th.cc .del { display: block; margin-top: 6px; font-size: 0.7rem; }
+    td.cc { text-align: center; padding: 8px 4px; }
+    td input[type=text].t { min-width: 140px; }
+    table { table-layout: auto; }
+    td input[type=text] { width: 100%; min-width: 120px; }
+    td .src { max-width: 160px; }
+    td .src { color: var(--smoke); font-size: 0.82rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    td .warn { color: #e7b9a0; font-size: 0.82rem; }
+    td video { width: 112px; aspect-ratio: 16/9; background: #000; display: block; cursor: pointer; transition: width 0.2s; }
+    td video.on { width: 360px; }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
+    .del { background: none; border: 0; color: var(--smoke); cursor: pointer; }
+    .del:hover { color: var(--text); }
+    .counts { color: var(--smoke); font-size: 0.9rem; }
+    .counts b { color: var(--gold-pale); font-weight: 500; }
+    .out { margin-top: 14px; font-size: 0.82rem; min-height: 220px; font-family: ui-monospace, Consolas, monospace; }
+    .msg { margin-top: 10px; color: #e7b9a0; }
+    .ok { color: var(--gold-pale); }
+
+    /* lista kategorii */
+    .cat-list { margin-top: 14px; border: 1px solid var(--line); }
+    .cat-row { display: grid; grid-template-columns: 34px minmax(140px, 1fr) minmax(200px, 2fr) 92px 96px 150px; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid rgba(201, 162, 74, 0.12); }
+    .cat-row:last-child { border-bottom: 0; }
+    .cat-row kbd { font: inherit; font-size: 0.8rem; text-align: center; border: 1px solid rgba(201, 162, 74, 0.4); color: var(--gold-pale); padding: 3px 0; }
+    .cat-row input[type=text] { width: 100%; }
+    .cat-row .cnt { color: var(--smoke); font-size: 0.85rem; white-space: nowrap; }
+    .cat-row .cnt b { color: var(--gold-pale); font-weight: 500; }
+    .cat-row .cnt.open { color: #e7b9a0; }
+    .cat-row .acts { display: flex; gap: 4px; }
+    .cat-row .acts button, .cat-row select { font: inherit; font-size: 0.82rem; color: var(--text); background: #0b0a08; border: 1px solid var(--line); padding: 4px 8px; cursor: pointer; }
+    .cat-row .acts button:hover, .cat-row select:hover { border-color: var(--gold); }
+    .cat-row .acts button:disabled { opacity: 0.3; cursor: default; }
+    .cat-row.dup { background: rgba(231, 185, 160, 0.07); }
+    .cat-row .dupmsg { grid-column: 2 / -1; color: #e7b9a0; font-size: 0.82rem; }
+    @media (max-width: 860px) { .cat-row { grid-template-columns: 34px 1fr; } .cat-row > :nth-child(n+3) { grid-column: 2; } }
+    .qa-filter { display: flex; flex-direction: column; gap: 4px; }
+    .qa-filter select { font: inherit; color: var(--text); background: #0b0a08; border: 1px solid var(--line); padding: 7px 8px; }
+    .qa-cat .n.open { color: #e7b9a0; }
+
+    /* szybkie przypisywanie */
+    .qa { position: fixed; inset: 0; z-index: 50; background: #000; display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto minmax(0, 1fr) auto; }
+    .qa[hidden] { display: none !important; }
+    .qa-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+    .qa-top .pos { font-family: var(--serif); color: var(--gold-pale); font-size: 1.3rem; min-width: 7ch; }
+    .qa-bar { flex: 1; height: 4px; background: rgba(201, 162, 74, 0.15); position: relative; }
+    .qa-bar i { position: absolute; inset: 0 auto 0 0; background: var(--gold); transition: width 0.25s; }
+    .qa-top .left { color: var(--smoke); font-size: 0.9rem; white-space: nowrap; }
+    .qa-player { display: grid; place-items: center; padding: 16px; min-height: 0; }
+    .qa-player video { max-width: 100%; max-height: 100%; width: 100%; background: #000; }
+    .qa-player .none { color: var(--smoke); text-align: center; max-width: 44ch; }
+    .qa-side { border-left: 1px solid var(--line); padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .qa-side label { color: var(--smoke); font-size: 0.8rem; }
+    .qa-side input[type=text] { width: 100%; }
+    .qa-file { color: var(--smoke); font-size: 0.78rem; word-break: break-all; }
+    .qa-cats { display: grid; gap: 4px; margin-top: 4px; }
+    .qa-cat { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--text); background: #0b0a08; border: 1px solid var(--line); padding: 6px 10px; cursor: pointer; transition: background 0.12s, border-color 0.12s, color 0.12s; }
+    .qa-cat:hover { border-color: var(--gold); }
+    .qa-cat kbd { font: 500 0.8rem/1 var(--sans, inherit); min-width: 22px; padding: 4px 0; text-align: center; border: 1px solid rgba(201, 162, 74, 0.4); color: var(--gold-pale); }
+    .qa-cat .n { margin-left: auto; color: var(--smoke); font-size: 0.8rem; }
+    .qa-cat.on { background: var(--gold); border-color: var(--gold); color: #000; }
+    .qa-cat.on kbd { border-color: #000; color: #000; }
+    .qa-cat.on .n { color: #2b2210; }
+    .qa-bottom { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid var(--line); }
+    .qa-bottom .sp { margin-left: auto; display: flex; gap: 4px; align-items: center; color: var(--smoke); font-size: 0.85rem; }
+    .qa-bottom .sp button { font: inherit; color: var(--text); background: none; border: 1px solid var(--line); padding: 5px 9px; cursor: pointer; }
+    .qa-bottom .sp button.on { border-color: var(--gold); color: var(--gold-pale); }
+    .qa-bottom label { color: var(--smoke); font-size: 0.85rem; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+    .qa-keys { color: var(--smoke); font-size: 0.8rem; }
+    .qa-keys kbd { border: 1px solid var(--line); padding: 1px 5px; color: var(--text); font: inherit; }
+    @media (max-width: 860px) { .qa { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; } .qa-side { border-left: 0; border-top: 1px solid var(--line); } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Kreator listy klipów</h1>
+    <p class="lead">Wrzuć tu pliki z klipami (albo wklej linki), popraw tytuły, zaznacz kategorie i pobierz gotowy config.js. Wszystko dzieje się w twojej przeglądarce, nic nie jest nigdzie wysyłane. Postęp zapisuje się sam, więc możesz zamknąć kartę i wrócić później.</p>
+
+    <ol class="steps">
+      <li>Skopiuj klipy do folderu <b>klipy/</b> strony i wrzuć je tutaj, wszystkie naraz. <b>Nie musisz zmieniać nazw plików.</b> Tytuły powstaną same: z daty w nazwie pliku („Klip z 12 marca”), z czytelnej nazwy albo z numeru („Klip 12”). Autor jest opcjonalny, a puste pole nie pokaże się na stronie.</li>
+      <li>Jeśli jakiś plik nazywa się <b>Autor - Tytuł.mp4</b>, kreator sam rozdzieli autora i tytuł. Każdy tytuł możesz też poprawić w tabelce.</li>
+      <li>Klipy wrzucone na YouTube albo Streamable wklej jako linki w polu pod spodem.</li>
+      <li>Kliknij „Pobierz config.js” i podmień plik w folderze strony. Kategorii nie musisz przypisywać, bo zrobią to głosujący.</li>
+    </ol>
+
+    <h2>1. Klipy</h2>
+    <label class="drop" id="drop">Przeciągnij tu pliki wideo albo kliknij, żeby je wybrać
+      <small>mp4, webm, mov – można zaznaczyć wszystkie naraz</small>
+      <input type="file" id="files" accept="video/*,.mp4,.webm,.mov,.m4v" multiple hidden>
+    </label>
+    <p style="margin-top:22px;color:#cfc4ab">Albo wklej linki, każdy w osobnej linii: <b>Autor - Tytuł | link</b></p>
+    <textarea id="links" placeholder="Bodzio - Spadł z krzesła | https://youtu.be/xxxxxxxxxxx"></textarea>
+    <div class="row"><button class="btn btn-line btn-sm" id="add-links">Dodaj linki</button><span class="counts" id="counts"></span></div>
+
+    <h2>2. Kategorie</h2>
+    <p style="color:#e7b9a0;max-width:80ch">Uwaga: jeśli zaznaczysz w kolumnie choć jeden ptaszek, w tej kategorii będą tylko zaznaczone klipy.</p>
+    <p style="color:#cfc4ab;max-width:80ch"><b>Nie musisz niczego zaznaczać.</b> Kategoria bez ptaszków jest otwarta: głosujący sami wybierają do niej klipy z całej galerii, a na gali finalistami zostaje top 5. Ptaszki stawiaj wtedy, gdy chcesz sam wskazać nominacje w danej kategorii. Jeden klip może być w kilku kategoriach. Zwycięzcy wszystkich kategorii przechodzą do finału o nagrodę główną.</p>
+    <div class="row"><button class="btn btn-gold" id="qa-open">Szybkie przypisywanie</button><span class="counts">Klip po klipie na dużym odtwarzaczu, kategorie zaznaczasz klawiszami.</span></div>
+    <div class="row"><input type="text" id="new-cat" placeholder="Nazwa nowej kategorii"><button class="btn btn-line btn-sm" id="add-cat">Dodaj kategorię</button></div>
+    <div class="cat-list" id="cat-list"></div>
+
+    <div class="table-wrap"><table id="table"></table></div>
+
+    <div class="qa" id="qa" hidden role="dialog" aria-label="Szybkie przypisywanie">
+      <div class="qa-top"><span class="pos" id="qa-pos"></span><div class="qa-bar"><i id="qa-bar"></i></div><span class="left" id="qa-left"></span><button class="btn btn-line btn-sm" id="qa-close">Zamknij</button></div>
+      <div class="qa-player" id="qa-player"></div>
+      <div class="qa-side">
+        <div class="qa-filter"><label for="qa-filter">Przeglądaj</label><select id="qa-filter"></select></div>
+        <label for="qa-title">Tytuł</label><input type="text" id="qa-title">
+        <label for="qa-author">Autor</label><input type="text" id="qa-author" placeholder="opcjonalnie">
+        <div class="qa-file" id="qa-file"></div>
+        <div class="qa-cats" id="qa-cats"></div>
+      </div>
+      <div class="qa-bottom">
+        <button class="btn btn-line btn-sm" id="qa-prev">Poprzedni</button>
+        <button class="btn btn-gold btn-sm" id="qa-next">Następny</button>
+        
+        <label><input type="checkbox" id="qa-auto"> Po końcu klipu przejdź dalej</label>
+        <span class="qa-keys"><kbd>1</kbd>–<kbd>0</kbd> kategorie, <kbd>Enter</kbd> dalej, <kbd>←</kbd> wstecz, <kbd>Spacja</kbd> pauza, <kbd>A</kbd> od początku, <kbd>↑</kbd><kbd>↓</kbd> ±5 s, <kbd>S</kbd> prędkość, <kbd>Esc</kbd> zamknij</span>
+        <span class="sp">Prędkość <button data-sp="1">1×</button><button data-sp="1.5">1,5×</button><button data-sp="2">2×</button></span>
+      </div>
+    </div>
+
+    <h2>3. Gotowy config.js</h2>
+    <div class="row">
+      <button class="btn btn-gold" id="download">Pobierz config.js</button>
+      <button class="btn btn-line" id="copy">Kopiuj do schowka</button>
+      <button class="btn btn-line btn-sm" id="reset">Wyczyść wszystko</button>
+    </div>
+    <p class="msg" id="msg"></p>
+    <textarea class="out" id="out" readonly></textarea>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+  (() => {
+    const C = window.GALA;
+    const KEY = "zp-kreator";
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const jsStr = (s) => JSON.stringify(String(s ?? ""));
+    const KEYS = "1234567890qwertyuiop";
+
+    // stan: klipy + kategorie (bez nagrody głównej)
+    let st = load() || {
+      clips: (C.klipy || []).filter((k) => !/^Przykładowy klip/.test(k.tytul)).map((k) => ({ id: k.id, tytul: k.tytul, autor: k.autor, wideo: k.wideo, src: k.wideo, size: 0 })),
+      cats: C.kategorie.filter((c) => !c.glowna).map((c) => ({ id: c.id, nazwa: c.nazwa, opis: c.opis || "", picks: Array.isArray(c.nominowani) ? c.nominowani.map((x) => (typeof x === "string" ? x : x.id)) : [] }))
+    };
+    // kategorie dopisane do config.js po wcześniejszym użyciu kreatora też się pojawią
+    // (usunięte w kreatorze nie wracają: pamiętamy, które kategorie z config.js już widzieliśmy)
+    const cfgIds = C.kategorie.filter((c) => !c.glowna).map((c) => c.id);
+    if (!st.seen) st.seen = cfgIds.slice();
+    for (const c of C.kategorie) if (!c.glowna && !st.seen.includes(c.id) && !st.cats.some((x) => x.id === c.id)) st.cats.push({ id: c.id, nazwa: c.nazwa, opis: c.opis || "", picks: [] });
+    st.seen = [...new Set(st.seen.concat(cfgIds))];
+    const mainCat = C.kategorie.find((c) => c.glowna) || { id: "zlota-pilka", nazwa: "Złota Piłka", opis: "Klip roku." };
+
+    function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} }
+
+    function slug(s) {
+      const t = String(s).toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "");
+      return t || "klip";
+    }
+    function uniqueId(base) {
+      const used = new Set(st.clips.map((c) => c.id));
+      let id = base, i = 2;
+      while (used.has(id)) id = `${base}-${i++}`;
+      return id;
+    }
+    const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+    function dateOf(name) {
+      const m = name.match(/(20\d{2})[-._ ]?(\d{2})[-._ ]?(\d{2})/);
+      if (!m) return null;
+      const mo = +m[2], d = +m[3];
+      return mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? { key: `${m[1]}${m[2]}${m[3]}`, txt: `${d} ${MIES[mo - 1]}` } : null;
+    }
+    // czy nazwa pliku nadaje się na tytuł (a nie „VID_20260312_183245” albo losowy ciąg)
+    function readable(name) {
+      const t = name
+        .replace(/^(auto[-_ ]?clip|clip|medal|instant[-_ ]?replay|highlight)[-_ ]+/i, "")
+        .replace(/\s*\(\d+\)\s*$/, "")
+        .replace(/([\p{L}\d])-(?=[\p{L}])/gu, "$1 ")
+        .replace(/[_.]+/g, " ").replace(/\s+/g, " ").trim();
+      const letters = (t.match(/\p{L}/gu) || []).length;
+      if (letters < 4 || t.length > 70) return null;
+      const rest = t.replace(/\b(img|vid|video|clip|klip|clips|medal|shadowplay|replay|instant|screen|recording|nagranie|untitled|message|unknown|download|pobrane|output|export|sequence|dvr|trim|trimmed|edit|final|copy|kopia|mp4)\b/gi, "").replace(/[\d\s-]+/g, "");
+      if ((rest.match(/\p{L}/gu) || []).length < 4) return null;
+      if (/[0-9a-f]{12,}/i.test(t) || (t.match(/\d/g) || []).length > letters) return null;
+      // losowe identyfikatory: długie „słowa” z cyframi i małymi i wielkimi literami naraz
+      const words = t.split(/[\s-]+/).filter(Boolean);
+      const randomish = (w) => w.length >= 6 && /\d/.test(w) && /[a-z]/.test(w) && /[A-Z]/.test(w);
+      if (words.length && words.filter(randomish).join("").length >= t.replace(/[\s-]/g, "").length * 0.6) return null;
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    function split(name) {
+      const m = name.match(/^\s*(.+?)\s+[-–—]\s+(.+?)\s*$/);
+      if (m && m[1].length <= 30 && !dateOf(m[1]) && readable(m[2])) return { autor: m[1], tytul: m[2] };
+      const d = dateOf(name);
+      if (d) return { autor: "", tytul: `Klip z ${d.txt}`, auto: true };
+      const r = readable(name);
+      return r ? { autor: "", tytul: r } : { autor: "", tytul: "", auto: true };
+    }
+    // „Klip 12” dla plików bez czytelnej nazwy i rozróżnienie powtórek („Klip z 12 marca (2)”)
+    function finishTitles() {
+      let n = 0;
+      for (const c of st.clips) {
+        if (c.edited || /^https?:/i.test(c.src)) continue;
+        const base = c.src.replace(/\.[^.]+$/, "");
+        const sp = split(base);
+        if (!c.autorEdited) c.autor = sp.autor;
+        const d = dateOf(base);
+        c.tytul = sp.tytul && !sp.auto ? sp.tytul : d ? `Klip z ${d.txt}` : `Klip ${String(++n).padStart(2, "0")}`;
+      }
+      const count = {}, seen = {};
+      for (const c of st.clips) if (!c.edited) count[c.tytul] = (count[c.tytul] || 0) + 1;
+      for (const c of st.clips) {
+        if (c.edited || count[c.tytul] < 2) continue;
+        seen[c.tytul] = (seen[c.tytul] || 0) + 1;
+        c.tytul = `${c.tytul} (${seen[c.tytul]})`;
+      }
+    }
+
+    // ---------- dodawanie ----------
+    const objectUrls = {};
+    function addFiles(list) {
+      let added = 0;
+      for (const f of list) {
+        if (!/\.(mp4|webm|mov|m4v)$/i.test(f.name)) continue;
+        if (st.clips.some((c) => c.src === f.name)) { objectUrls[f.name] = URL.createObjectURL(f); continue; }
+        const base = f.name.replace(/\.[^.]+$/, "");
+        const { autor, tytul, auto } = split(base);
+        st.clips.push({ id: uniqueId(slug(base)), tytul, autor, auto: !!auto, wideo: "klipy/" + encodeURIComponent(f.name), src: f.name, size: f.size });
+        objectUrls[f.name] = URL.createObjectURL(f);
+        added++;
+      }
+      const dk = (c) => (dateOf(c.src) || { key: "" }).key;
+      st.clips.sort((a, b) => (dk(a) && dk(b) ? dk(a).localeCompare(dk(b)) : 0) || a.src.localeCompare(b.src, "pl", { numeric: true }));
+      finishTitles();
+      save(); render(); flash(`Dodano ${added} klipów.`);
+    }
+    function addLinks() {
+      const lines = $("#links").value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      let added = 0;
+      for (const line of lines) {
+        const [name, url] = line.includes("|") ? line.split("|").map((x) => x.trim()) : ["", line];
+        if (!/^https?:\/\//i.test(url || "")) continue;
+        const sp = name ? split(name) : { autor: "", tytul: "" };
+        st.clips.push({ id: uniqueId(slug(name || "klip")), tytul: sp.tytul || `Klip z linku ${st.clips.length + 1}`, autor: sp.autor, wideo: url, src: url, size: 0 });
+        added++;
+      }
+      $("#links").value = "";
+      save(); render(); flash(`Dodano ${added} linków.`);
+    }
+
+    // ---------- tabela ----------
+    function render() {
+      const cats = st.cats;
+      const head = `<tr><th>#</th><th>Podgląd</th><th>Tytuł</th><th>Autor</th><th>Plik / link</th>${cats.map((c, j) => `<th class="cc" title="${esc(c.nazwa)}"><span class="vh">${esc(c.nazwa)}</span><button class="del" data-delcat="${j}" title="Usuń kategorię ${esc(c.nazwa)}">✕</button></th>`).join("")}<th></th></tr>`;
+      const rows = st.clips.map((c, i) => {
+        const prev = objectUrls[c.src] ? `<video class="pv" src="${objectUrls[c.src]}#t=0.5" muted preload="metadata" title="Kliknij, żeby odtworzyć"></video>` : `<span class="src">${/^https?:/.test(c.wideo) ? "link" : "wrzuć plik ponownie, żeby zobaczyć"}</span>`;
+        const big = c.size > 25 * 1024 * 1024 ? `<div class="warn">${(c.size / 1048576).toFixed(0)} MB: przez przeglądarkę na GitHuba wejdzie do 25 MB, użyj GitHub Desktop</div>` : "";
+        return `<tr>
+          <td>${i + 1}</td><td>${prev}</td>
+          <td><input type="text" data-i="${i}" data-f="tytul" value="${esc(c.tytul)}"></td>
+          <td><input type="text" data-i="${i}" data-f="autor" value="${esc(c.autor)}" placeholder="opcjonalnie" style="min-width:110px"></td>
+          <td><div class="src" title="${esc(c.src)}">${esc(c.src)}</div>${big}</td>
+          ${cats.map((cat, j) => `<td class="cc"><input type="checkbox" data-i="${i}" data-cat="${j}" ${cat.picks.includes(c.id) ? "checked" : ""} aria-label="${esc(cat.nazwa)}"></td>`).join("")}
+          <td><button class="del" data-del="${i}" title="Usuń klip">usuń</button></td></tr>`;
+      }).join("");
+      $("#table").innerHTML = head + (rows || `<tr><td colspan="${6 + cats.length}" style="color:var(--smoke);padding:20px">Jeszcze nie ma klipów.</td></tr>`);
+      renderCatList();
+      $("#counts").innerHTML = `Klipów: <b>${st.clips.length}</b>` + cats.map((c) => `, ${esc(c.nazwa)}: <b>${c.picks.filter((id) => st.clips.some((k) => k.id === id)).length}</b>`).join("");
+      output();
+    }
+
+    // ---------- lista kategorii: nazwy, opisy, kolejność, scalanie ----------
+    const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/\s+/g, " ").trim();
+    const countOf = (cat) => cat.picks.filter((id) => st.clips.some((k) => k.id === id)).length;
+    function renderCatList() {
+      const cats = st.cats;
+      $("#cat-list").innerHTML = cats.map((c, j) => {
+        const n = countOf(c);
+        const dup = cats.find((o, k) => k !== j && norm(o.nazwa) === norm(c.nazwa));
+        return `<div class="cat-row ${dup ? "dup" : ""}">
+          <kbd title="Klawisz w szybkim przypisywaniu">${j < KEYS.length ? KEYS[j].toUpperCase() : ""}</kbd>
+          <input type="text" data-cn="${j}" value="${esc(c.nazwa)}" aria-label="Nazwa kategorii">
+          <input type="text" data-co="${j}" value="${esc(c.opis)}" placeholder="Opis (opcjonalnie)" aria-label="Opis kategorii">
+          ${n ? `<span class="cnt"><b>${n}</b> ${n === 1 ? "klip" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "klipy" : "klipów"}</span>`
+              : `<span class="cnt open" title="Kategoria bez klipów jest otwarta: głosujący wybierają do niej klipy z całej galerii.">0, otwarta</span>`}
+          <span class="acts">
+            <button data-up="${j}" ${j ? "" : "disabled"} title="Wyżej">↑</button>
+            <button data-down="${j}" ${j < cats.length - 1 ? "" : "disabled"} title="Niżej">↓</button>
+            <button data-delc="${j}" title="Usuń kategorię">✕</button>
+          </span>
+          <select data-merge="${j}" title="Przenieś wszystkie klipy z tej kategorii do innej i usuń tę"><option value="">Scal z…</option>${cats.map((o, k) => (k === j ? "" : `<option value="${k}">${esc(o.nazwa)}</option>`)).join("")}</select>
+          ${dup ? `<span class="dupmsg">Ta sama nazwa co „${esc(dup.nazwa)}”. Wybierz „Scal z…”, żeby połączyć je w jedną kategorię.</span>` : ""}
+        </div>`;
+      }).join("");
+    }
+    function mergeCats(from, to) {
+      const a = st.cats[from], b = st.cats[to];
+      b.picks = [...new Set(b.picks.concat(a.picks))];
+      if (!b.opis && a.opis) b.opis = a.opis;
+      st.cats.splice(from, 1);
+      save(); render(); flash(`Scalono „${a.nazwa}” z „${b.nazwa}”.`);
+    }
+    $("#cat-list").addEventListener("input", (e) => {
+      const d = e.target.dataset;
+      if (d.cn != null) { st.cats[+d.cn].nazwa = e.target.value; save(); output(); }
+      if (d.co != null) { st.cats[+d.co].opis = e.target.value; save(); output(); }
+    });
+    $("#cat-list").addEventListener("change", (e) => {
+      const d = e.target.dataset;
+      if (d.cn != null) { if (!e.target.value.trim()) st.cats[+d.cn].nazwa = "Kategoria bez nazwy"; save(); render(); }
+      if (d.merge != null && e.target.value !== "") {
+        const from = +d.merge, to = +e.target.value, a = st.cats[from], b = st.cats[to];
+        if (confirm(`Przenieść ${countOf(a)} klipów z „${a.nazwa}” do „${b.nazwa}” i usunąć „${a.nazwa}”?`)) mergeCats(from, to);
+        else e.target.value = "";
+      }
+    });
+    $("#cat-list").addEventListener("click", (e) => {
+      const d = e.target.dataset;
+      const swap = (a, b) => { [st.cats[a], st.cats[b]] = [st.cats[b], st.cats[a]]; save(); render(); };
+      if (d.up != null) swap(+d.up, +d.up - 1);
+      if (d.down != null) swap(+d.down, +d.down + 1);
+      if (d.delc != null) {
+        const c = st.cats[+d.delc], n = countOf(c);
+        if (confirm(n ? `Usunąć kategorię „${c.nazwa}”? Jej ${n} przypisań zniknie.` : `Usunąć kategorię „${c.nazwa}”?`)) { st.cats.splice(+d.delc, 1); save(); render(); }
+      }
+    });
+
+    // ---------- wynik ----------
+    function output() {
+      const ids = new Set(st.clips.map((c) => c.id));
+      const klipy = st.clips.map((c) => `    { id: ${jsStr(c.id)}, tytul: ${jsStr(c.tytul)}, autor: ${jsStr(c.autor)}, wideo: ${jsStr(c.wideo)} }`).join(",\n");
+      const kats = st.cats.map((c) => `    { id: ${jsStr(c.id)}, nazwa: ${jsStr(c.nazwa)}, opis: ${jsStr(c.opis)},\n      nominowani: ${(() => { const p = c.picks.filter((id) => ids.has(id)); return p.length ? `[${p.map(jsStr).join(", ")}]` : '"wszystkie"'; })()} }`);
+      const mainOpis = mainCat.nominowani === "zwyciezcy" && mainCat.opis ? mainCat.opis : "Finał: walczą w nim zwycięzcy wszystkich kategorii.";
+      kats.push(`    { id: ${jsStr(mainCat.id)}, nazwa: ${jsStr(mainCat.nazwa)}, glowna: true,\n      opis: ${jsStr(mainOpis)},\n      nominowani: "zwyciezcy" }`);
+      const sb = C.supabase || {};
+      $("#out").value = `// Złota Piłka – konfiguracja (wygenerowana kreatorem narzedzie.html)
+// Opis wszystkich pól jest w README.md. Nie zmieniaj id klipów ani kategorii po starcie głosowania.
+window.GALA = {
+  nazwa: ${jsStr(C.nazwa)},
+  edycja: ${jsStr(C.edycja)},
+  kanal: ${jsStr(C.kanal)},
+  opis: ${jsStr(C.opis || "")},
+
+  // koniec głosowania w kategoriach (w bazie: voting_ends)
+  glosowanieDo: ${jsStr(C.glosowanieDo)},
+  // koniec finału, w którym zwycięzcy kategorii walczą o nagrodę główną (w bazie: final_ends)
+  finalDo: ${jsStr(C.finalDo || "2026-12-27T23:59:00+01:00")},
+  gala: ${jsStr(C.gala)},
+
+  // puste = tryb demo
+  supabase: {
+    url: ${jsStr(sb.url || "")},
+    anonKey: ${jsStr(sb.anonKey || "")}
+  },
+
+  klipy: [
+${klipy}
+  ],
+
+  kategorie: [
+${kats.join(",\n")}
+  ]
+};
+`;
+    }
+
+    function flash(t, ok = true) { const m = $("#msg"); m.textContent = t; m.className = "msg" + (ok ? " ok" : ""); }
+
+    // ---------- zdarzenia ----------
+    const drop = $("#drop");
+    $("#files").onchange = (e) => addFiles(e.target.files);
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); });
+    $("#add-links").onclick = addLinks;
+    $("#add-cat").onclick = () => {
+      const n = $("#new-cat").value.trim(); if (!n) return;
+      const used = new Set(st.cats.map((c) => c.id).concat(mainCat.id));
+      let id = slug(n), i = 2; const base = id; while (used.has(id)) id = `${base}-${i++}`;
+      st.cats.push({ id, nazwa: n, opis: "", picks: [] }); $("#new-cat").value = ""; save(); render();
+    };
+    $("#table").addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.dataset.f) { const c = st.clips[+t.dataset.i]; c[t.dataset.f] = t.value; if (t.dataset.f === "tytul") c.edited = true; if (t.dataset.f === "autor") c.autorEdited = true; save(); output(); }
+    });
+    $("#table").addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.dataset.cat != null) {
+        const cat = st.cats[+t.dataset.cat], id = st.clips[+t.dataset.i].id;
+        cat.picks = t.checked ? [...new Set(cat.picks.concat(id))] : cat.picks.filter((x) => x !== id);
+        save(); render();
+      }
+    });
+    $("#table").addEventListener("click", (e) => {
+      const v = e.target.closest("video.pv");
+      if (v && !v.controls) {
+        document.querySelectorAll("video.pv[controls]").forEach((o) => { o.pause(); o.controls = false; o.classList.remove("on"); });
+        v.controls = true; v.muted = false; v.classList.add("on"); v.play(); return;
+      }
+      const d = e.target.dataset;
+      if (d.del != null) { st.clips.splice(+d.del, 1); save(); render(); }
+      if (d.delcat != null && confirm(`Usunąć kategorię „${st.cats[+d.delcat].nazwa}”?`)) { st.cats.splice(+d.delcat, 1); save(); render(); }
+    });
+    $("#download").onclick = () => {
+      if (!st.clips.length) return flash("Najpierw dodaj klipy.", false);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([$("#out").value], { type: "text/javascript" }));
+      a.download = "config.js"; a.click();
+      flash("Pobrano config.js. Podmień nim plik w folderze strony.");
+    };
+    $("#copy").onclick = async () => { try { await navigator.clipboard.writeText($("#out").value); flash("Skopiowano."); } catch { $("#out").select(); flash("Zaznaczyłem tekst, skopiuj go Ctrl+C.", false); } };
+    $("#reset").onclick = () => { if (confirm("Wyczyścić wszystkie klipy i przypisania w kreatorze?")) { localStorage.removeItem(KEY); location.reload(); } };
+
+    // ---------- szybkie przypisywanie ----------
+    const qa = { i: 0, speed: 1, auto: false, filter: "all" };
+    try { Object.assign(qa, JSON.parse(localStorage.getItem(KEY + "-qa")) || {}); } catch {}
+    const saveQa = () => { try { localStorage.setItem(KEY + "-qa", JSON.stringify({ i: qa.i, speed: qa.speed, auto: qa.auto, filter: qa.filter })); } catch {} };
+    const catsOf = (id) => st.cats.filter((c) => c.picks.includes(id));
+    function fits(c, f = qa.filter) {
+      if (f === "none") return !catsOf(c.id).length;
+      if (f === "multi") return catsOf(c.id).length > 1;
+      if (f.startsWith("c:")) { const cat = st.cats.find((x) => x.id === f.slice(2)); return !!cat && cat.picks.includes(c.id); }
+      return true;
+    }
+    function qaFilterOptions() {
+      if (qa.filter.startsWith("c:") && !st.cats.some((x) => "c:" + x.id === qa.filter)) qa.filter = "all";
+      const none = st.clips.filter((c) => fits(c, "none")).length, multi = st.clips.filter((c) => fits(c, "multi")).length;
+      $("#qa-filter").innerHTML = `<option value="all">Wszystkie klipy (${st.clips.length})</option>
+        <option value="none">Bez kategorii (${none})</option>
+        <option value="multi">W kilku kategoriach (${multi})</option>
+        <optgroup label="Tylko z kategorii">${st.cats.map((c) => `<option value="c:${esc(c.id)}">${esc(c.nazwa)} (${countOf(c)})</option>`).join("")}</optgroup>`;
+      $("#qa-filter").value = qa.filter;
+    }
+
+    function qaOpen() {
+      if (!st.clips.length) return flash("Najpierw dodaj klipy.", false);
+      qaFilterOptions();
+      if (qa.i >= st.clips.length || !fits(st.clips[qa.i])) {
+        const f = st.clips.findIndex((c) => fits(c));
+        qa.i = f >= 0 ? f : Math.min(qa.i, st.clips.length - 1);
+      }
+      $("#qa").hidden = false; document.body.style.overflow = "hidden";
+      $("#qa-auto").checked = qa.auto;
+      qaShow();
+    }
+    function qaClose() {
+      const v = $("#qa-player video"); if (v) v.pause();
+      $("#qa").hidden = true; document.body.style.overflow = "";
+      saveQa(); render();
+    }
+    function qaShow() {
+      const c = st.clips[qa.i];
+      const url = objectUrls[c.src] || (/^https?:/.test(c.wideo) && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(c.wideo) ? c.wideo : "");
+      $("#qa-player").innerHTML = url
+        ? `<video src="${esc(url)}" controls autoplay playsinline></video>`
+        : /^https?:/.test(c.wideo)
+          ? `<p class="none">To jest link. <a href="${esc(c.wideo)}" target="_blank" rel="noopener">Otwórz go w nowej karcie</a> i zaznacz kategorie tutaj.</p>`
+          : `<p class="none">Nie widzę tego pliku. Wrzuć klipy jeszcze raz w kroku 1 (przypisania zostaną), żeby je tu oglądać.</p>`;
+      const v = $("#qa-player video");
+      if (v) {
+        v.playbackRate = qa.speed;
+        v.addEventListener("loadedmetadata", () => (v.playbackRate = qa.speed));
+        v.addEventListener("ended", () => { if (qa.auto) qaGo(1); });
+      }
+      $("#qa-title").value = c.tytul; $("#qa-author").value = c.autor || "";
+      $("#qa-file").textContent = c.src;
+      $$(".qa-bottom [data-sp]").forEach((b) => b.classList.toggle("on", +b.dataset.sp === qa.speed));
+      qaCats(); saveQa();
+    }
+    function qaCats() {
+      const c = st.clips[qa.i];
+      $("#qa-cats").innerHTML = st.cats.map((cat, j) => {
+        const n = cat.picks.filter((id) => st.clips.some((k) => k.id === id)).length;
+        return `<button class="qa-cat ${cat.picks.includes(c.id) ? "on" : ""}" data-qc="${j}">${j < KEYS.length ? `<kbd>${KEYS[j].toUpperCase()}</kbd>` : "<kbd></kbd>"}<span>${esc(cat.nazwa)}</span><span class="n ${n ? "" : "open"}" ${n ? "" : 'title="Bez klipów kategoria będzie otwarta"'}>${n || "otwarta"}</span></button>`;
+      }).join("");
+      const assigned = st.clips.filter((k) => catsOf(k.id).length).length;
+      const list = st.clips.map((k, i) => (fits(k) ? i : -1)).filter((i) => i >= 0);
+      const at = list.indexOf(qa.i);
+      $("#qa-pos").textContent = qa.filter === "all" ? `${qa.i + 1} / ${st.clips.length}` : at >= 0 ? `${at + 1} / ${list.length}` : `– / ${list.length}`;
+      $("#qa-bar").style.width = `${(assigned / st.clips.length) * 100}%`;
+      const left = st.clips.length - assigned;
+      $("#qa-left").textContent = left ? `bez kategorii: ${left}` : "wszystkie klipy mają kategorię";
+    }
+    function qaToggle(j) {
+      const cat = st.cats[j]; if (!cat) return;
+      const id = st.clips[qa.i].id;
+      cat.picks = cat.picks.includes(id) ? cat.picks.filter((x) => x !== id) : cat.picks.concat(id);
+      save(); qaCats(); qaFilterOptions(); output();
+    }
+    function qaGo(d) {
+      for (let k = qa.i + d; k >= 0 && k < st.clips.length; k += d) if (fits(st.clips[k])) { qa.i = k; return qaShow(); }
+      if (d < 0) return flash("To pierwszy klip na tej liście.");
+      flash(qa.filter === "all" ? "To był ostatni klip." : "Koniec tej listy.");
+      qaClose();
+    }
+    function qaSpeed(sp) {
+      qa.speed = sp; const v = $("#qa-player video"); if (v) v.playbackRate = sp;
+      $$(".qa-bottom [data-sp]").forEach((b) => b.classList.toggle("on", +b.dataset.sp === sp)); saveQa();
+    }
+    const $$ = (sel) => [...document.querySelectorAll(sel)];
+    $("#qa-open").onclick = qaOpen;
+    $("#qa-close").onclick = qaClose;
+    $("#qa-prev").onclick = () => qaGo(-1);
+    $("#qa-next").onclick = () => qaGo(1);
+    $("#qa-filter").onchange = (e) => {
+      qa.filter = e.target.value; e.target.blur();
+      const f = st.clips.findIndex((c) => fits(c));
+      if (f < 0) { flash("Na tej liście nie ma klipów."); qaCats(); return saveQa(); }
+      qa.i = f; qaShow();
+    };
+    $("#qa-auto").onchange = (e) => { qa.auto = e.target.checked; saveQa(); };
+    $("#qa-cats").onclick = (e) => { const b = e.target.closest("[data-qc]"); if (b) qaToggle(+b.dataset.qc); };
+    document.querySelector(".qa-bottom .sp").onclick = (e) => { const b = e.target.closest("[data-sp]"); if (b) qaSpeed(+b.dataset.sp); };
+    for (const [sel, f] of [["#qa-title", "tytul"], ["#qa-author", "autor"]]) {
+      $(sel).addEventListener("input", (e) => { const c = st.clips[qa.i]; c[f] = e.target.value; if (f === "tytul") c.edited = true; else c.autorEdited = true; save(); output(); });
+    }
+    document.addEventListener("keydown", (e) => {
+      if ($("#qa").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.matches("select")) return;
+      const typing = e.target.matches("input[type=text], textarea");
+      if (typing) {
+        if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.target.blur(); }
+        return;
+      }
+      const v = $("#qa-player video");
+      const k = e.key.toLowerCase();
+      if (KEYS.includes(k) && k.length === 1) { e.preventDefault(); qaToggle(KEYS.indexOf(k)); }
+      else if (e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); qaGo(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); qaGo(-1); }
+      else if (e.key === "Escape") { e.preventDefault(); qaClose(); }
+      else if (e.key === " " && v) { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+      else if (k === "a" && v) { e.preventDefault(); v.currentTime = 0; v.play(); }
+      else if (e.key === "ArrowDown" && v) { e.preventDefault(); v.currentTime = Math.min(v.duration || 0, v.currentTime + 5); }
+      else if (e.key === "ArrowUp" && v) { e.preventDefault(); v.currentTime = Math.max(0, v.currentTime - 5); }
+      else if (k === "s") { e.preventDefault(); const arr = [1, 1.5, 2]; qaSpeed(arr[(arr.indexOf(qa.speed) + 1) % arr.length]); }
+    });
+
+    finishTitles(); save();
+    render();
+  })();
+  </script>
+</body>
+</html>

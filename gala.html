@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gala – Złota Piłka</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='42' r='30' fill='%23c9a24a'/><rect x='30' y='76' width='40' height='16' fill='%23c9a24a'/></svg>">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/gala.css">
+</head>
+<body class="gala-page">
+  <div class="searchlights" aria-hidden="true"><i></i><i></i></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <div id="progress"></div>
+
+  <main id="stage"></main>
+
+  <div id="overlay" aria-hidden="true"><div class="ov-box"><div class="ov-frame" id="ov-frame"></div>
+    <div class="ov-cap"><span id="ov-title"></span><span class="ov-hint">Esc zamyka</span></div></div></div>
+
+  <div id="controls">
+    <button id="c-prev" title="Wstecz (strzałka w lewo)" aria-label="Wstecz">‹</button>
+    <span id="c-pos"></span>
+    <button id="c-next" title="Dalej (strzałka w prawo lub spacja)" aria-label="Dalej">›</button>
+    <span class="sep"></span>
+    <button id="c-counts" title="Liczba głosów (L)">Głosy</button>
+    <button id="c-sound" title="Dźwięk (M)">Dźwięk</button>
+    <button id="c-fs" title="Pełny ekran (F)">Pełny ekran</button>
+  </div>
+
+  <script src="assets/vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/fx.js"></script>
+  <script src="assets/js/trophy3d.js"></script>
+  <script src="assets/js/gala.js"></script>
+</body>
+</html>

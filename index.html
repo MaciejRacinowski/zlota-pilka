@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Złota Piłka – głosowanie</title>
+  <meta name="description" content="Głosowanie na klipy roku z #ballon-dor. Wyniki na gali.">
+  <meta property="og:title" content="Złota Piłka – głosowanie na klipy roku">
+  <meta property="og:description" content="Obejrzyj nominacje i oddaj głos. Wyniki na gali.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='42' r='30' fill='%23c9a24a'/><rect x='30' y='76' width='40' height='16' fill='%23c9a24a'/></svg>">
+  <link rel="preload" href="assets/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="top" id="top">
+    <a class="brand" href="#">Złota Piłka <span id="brand-year"></span></a>
+    <div class="top-right">
+      <span class="count" id="count" hidden></span>
+      <div id="userbar"></div>
+    </div>
+  </header>
+
+  <!-- SCENA -->
+  <section class="stage" id="hero">
+    <h1 class="title" id="title" aria-label=""></h1>
+    <div class="trophy" id="trophy" aria-hidden="true"></div>
+    <div class="stage-copy">
+      <p class="stage-lead" id="lead"></p>
+      <div class="stage-cta" id="cta"></div>
+    </div>
+    <div class="stage-when">
+      <p class="when-date" id="when-date"></p>
+      <p class="when-left" id="when-left"></p>
+      <p class="when-status" id="status"></p>
+    </div>
+  </section>
+
+  <!-- NOMINACJE -->
+  <main class="noms" id="nominacje">
+    <div class="wrap">
+      <header class="noms-head">
+        <h2>Nominacje</h2>
+        <p id="noms-lead"></p>
+      </header>
+      <div id="panels"></div>
+      <div id="cats"></div>
+    </div>
+  </main>
+
+  <nav class="rail" id="rail" aria-label="Kategorie"></nav>
+
+  <!-- GALA -->
+  <section class="gala" id="gala">
+    <div class="wrap gala-in">
+      <p class="gala-kick">Gala</p>
+      <p class="gala-date" id="gala-date"></p>
+      <p class="gala-where" id="gala-where"></p>
+      <button class="btn btn-gold" id="ics-btn">Dodaj do kalendarza</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span id="foot-text"></span>
+    <a href="gala.html">Tryb gali dla prowadzącego</a>
+  </footer>
+
+  <!-- zaproszenie za komplet głosów -->
+  <div class="modal" id="invite" aria-hidden="true" role="dialog" aria-label="Zaproszenie na galę">
+    <div class="modal-box">
+      <div class="invite-card" id="invite-card"></div>
+      <div class="modal-actions">
+        <button class="btn btn-gold" id="invite-ics">Dodaj galę do kalendarza</button>
+        <button class="btn btn-line" id="invite-close">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- odtwarzacz -->
+  <div class="lightbox" id="lb" aria-hidden="true" role="dialog" aria-label="Odtwarzacz klipu">
+    <button class="lb-x" id="lb-x">Zamknij</button>
+    <button class="lb-nav lb-prev" id="lb-prev" aria-label="Poprzedni klip">‹</button>
+    <div class="lb-box">
+      <div class="lb-frame" id="lb-frame"></div>
+      <div class="lb-bar">
+        <div class="lb-info"><p class="lb-cat" id="lb-cat"></p><h3 id="lb-title"></h3><p class="lb-author" id="lb-author"></p></div>
+        <div class="lb-actions"><span class="lb-pos" id="lb-pos"></span><button class="btn vote" id="lb-vote">Głosuję na ten klip</button></div>
+      </div>
+      <div class="lb-chips" id="lb-chips"></div>
+      <div>
+      </div>
+    </div>
+    <button class="lb-nav lb-next" id="lb-next" aria-label="Następny klip">›</button>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="assets/vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/fx.js"></script>
+  <script src="assets/js/trophy3d.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
